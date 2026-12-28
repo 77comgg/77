@@ -1,0 +1,16 @@
+{
+  "name": "77-community",
+  "version": "1.0.0",
+  "description": "77 Community - Kick streamers hub",
+  "type": "module",
+  "scripts": {
+    "dev": "vercel dev",
+    "build": "echo 'Static HTML site - no build step required'"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^1.1.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

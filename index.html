@@ -52,7 +52,12 @@ body{background:#0a0a0b;color:#f3f5f8;margin:0;overflow-x:hidden;font-family:Taj
 .podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;text-align:center}
 .podium>div{border:1px solid rgba(196,200,206,.2);border-radius:18px 18px 4px 4px;padding:18px 8px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.01))}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
-</style></head>
+</style>
+<script type="module">
+import { inject } from 'https://cdn.jsdelivr.net/npm/@vercel/analytics@1.1.1/+esm';
+inject();
+</script>
+</head>
 <body class="antialiased">
 <div class="relative min-h-screen w-full overflow-x-hidden font-arabic">
 <div class="fixed inset-0 z-0 bg-wine-950 overflow-hidden" aria-hidden="true">
