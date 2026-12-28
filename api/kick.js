@@ -10,6 +10,20 @@ const H = {
 const get = async (u, h = H) => { const r = await fetch(u, { headers: h }); if (!r.ok) throw new Error(u + " " + r.status); return r.json(); };
 const dur = ms => { const s = Math.floor((+ms || 0) / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + "h " + m + "m" : m + "m"; };
 
+const kv = require("./_kv");
+// Analytics: every call adds a sample (live minutes, viewers, peak, followers) to the month's stats. Ping /api/kick every ~5 min for accurate numbers.
+async function record(chs) {
+  if (!kv.on) return;
+  const key = "77:stats:" + new Date().toISOString().slice(0, 7), now = Date.now(); let st = {};
+  try { st = JSON.parse((await kv.get(key)) || "{}"); } catch (e) {}
+  chs.forEach(c => {
+    const o = st[c.slug] || (st[c.slug] = { min: 0, pk: 0, vs: 0, n: 0, f0: c.f || 0, f: c.f || 0, t: now });
+    const dt = Math.min((now - (o.t || now)) / 60000, 10);
+    if (c.live) { o.min += dt; o.vs += +c.viewers || 0; o.n++; o.pk = Math.max(o.pk, +c.viewers || 0); }
+    if (c.f) { o.f = c.f; if (!o.f0) o.f0 = c.f; } o.t = now;
+  });
+  await kv.set(key, JSON.stringify(st));
+}
 let tok = null;
 async function official() { // optional: official Kick public API for live status
   const id = process.env.KICK_CLIENT_ID, sec = process.env.KICK_CLIENT_SECRET;
@@ -51,5 +65,6 @@ module.exports = async (req, res) => {
   const channels = rs.map(r => Object.assign({}, r.o, off[r.o.slug] || {}));
   const clips = rs.flatMap(r => r.clips).sort((a, b) => (b.v || 0) - (a.v || 0));
   const videos = rs.flatMap(r => r.videos).sort((a, b) => new Date(b.at || 0) - new Date(a.at || 0));
+  await record(channels.filter(c => c.slug)).catch(() => {});
   res.status(200).end(JSON.stringify({ channels, clips, videos, updated: Date.now() }));
 };

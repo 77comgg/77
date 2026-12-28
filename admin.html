@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>77 Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a0a0b;color:#e6e9ee;font:15px/1.5 system-ui,Segoe UI,Tahoma,sans-serif;padding:20px}
+h1{font-size:28px;margin:0 0 4px;letter-spacing:.05em}h2{font-size:17px;margin:0 0 10px;color:#fff}.sub{color:#8b9098;font-size:13px;margin-bottom:18px}
+.card{background:#131417;border:1px solid #2b2e34;border-radius:16px;padding:18px;margin-bottom:16px;max-width:980px}
+input,select{background:#0a0a0b;color:#fff;border:1px solid #2b2e34;border-radius:9px;padding:8px 10px;font:inherit;width:100%}input:focus,select:focus{outline:2px solid #c4c8ce}
+button{background:#1d1f24;color:#e6e9ee;border:1px solid #3a3e46;border-radius:9px;padding:7px 12px;font:inherit;cursor:pointer}button:hover{background:#2a2d33}
+.pri{background:linear-gradient(#e6e9ee,#c4c8ce);color:#0a0a0b;font-weight:700;border:0;padding:11px 26px}
+table{width:100%;border-collapse:collapse;margin-bottom:8px}th{text-align:left;font-size:12px;color:#8b9098;padding:4px}td{padding:3px}td.a{white-space:nowrap;width:1%}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.row>*{flex:1;min-width:200px}label{font-size:12px;color:#8b9098;display:block;margin-bottom:3px}
+#msg{margin-inline-start:12px;font-weight:700}.ok{color:#53fc18}.er{color:#ff6b6b}.sc{overflow-x:auto}
+</style></head><body>
+<div id="login" class="card" style="max-width:420px;margin:12vh auto"><h1>77 ADMIN</h1><div class="sub">Enter the ADMIN_PASSWORD you set in Vercel.</div>
+<input id="pw" type="password" placeholder="Password" autocomplete="current-password"><div style="margin-top:12px"><button class="pri" id="go">Login</button><span id="lm" class="er"></span></div></div>
+<div id="app" hidden><h1>77 ADMIN</h1><div class="sub">Everything on the site is managed here. Press Save to publish changes (live in ~10 seconds).</div>
+<div class="card"><h2>General</h2><div class="row"><div><label>Discord invite</label><input id="discord" placeholder="https://discord.gg/..."></div>
+<div><label>Streamer of the month</label><select id="motm"></select></div>
+<div><label>Events section</label><select id="evOn"><option value="0">Hidden (optional feature off)</option><option value="1">Shown</option></select></div></div></div>
+<div class="card"><h2>Streamers</h2><div class="sc" id="tS"></div></div>
+<div class="card"><h2>Members and roles</h2><div class="sub">Role = Leader / Streamer / Elite or type your own.</div><div class="sc" id="tM"></div></div>
+<div class="card"><h2>Events</h2><div class="sub">Only future events with a title and date are shown (max 3 on the site).</div><div class="sc" id="tE"></div></div>
+<div class="card"><button class="pri" id="save">Save changes</button><span id="msg"></span></div>
+<div class="card"><h2>Stats this month</h2><div class="sc" id="stats">Loading…</div></div></div>
+<script>
+var DEF={streamers:[{n:"a20z",k:"a20z",p:"kick",d:"https://creators.sa/a20z"},{n:"xLooka",k:"xlooka",p:"kick",d:"https://creators.sa/cyz"},{n:"L7iH",k:"l7ih",p:"kick",d:"https://creators.sa/l7ih1"},{n:"I7vw3",k:"i7vw3",p:"kick",d:""},{n:"IUA11",k:"iua11",p:"kick",d:""},{n:"m5aoi_5",k:".m5aoi_5",p:"tiktok",d:""}],
+members:[{n:"11",h:"11.0m",role:"Leader",i:"11"},{n:"Abdulmohsen",h:"i7vw3",role:"Streamer",i:"abd"},{n:"Al-Mutairi",h:".m5aoi_",role:"Streamer",i:"mut"},{n:"Az",h:".a20z",role:"Streamer",i:"az"},{n:"L7",h:"l7ih",role:"Streamer",i:"l7"},{n:"11",h:"11.0m",role:"Streamer",i:"11"},{n:"Al-Mutairi",h:".m5aoi_",role:"Elite",i:"mut"},{n:"FLY Low",h:"os_q4",role:"Elite",i:"fly"},{n:"HQ",h:"hq50",role:"Elite",i:"hq"},{n:"KYRA",h:"y9_7",role:"Elite",i:"kyra"}]};
+var AR={Leader:"القائد",Streamer:"البثاثين",Elite:"النخبة"},K=sessionStorage.getItem("k77")||"",ST=[],MB=[],EV=[];
+function $(i){return document.getElementById(i)}function q(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+function loc(iso){if(!iso)return"";var d=new Date(iso);if(isNaN(d))return"";var o=d.getTimezoneOffset()*6e4;return new Date(d-o).toISOString().slice(0,16)}
+function tbl(id,rows,cols,mk){var el=$(id);function dr(){el.innerHTML="<table><tr>"+cols.map(function(c){return"<th>"+c.l+"</th>"}).join("")+"<th></th></tr>"+rows.map(function(r,i){return"<tr>"+cols.map(function(c){return"<td>"+(c.o?'<select data-i="'+i+'" data-k="'+c.k+'">'+c.o.map(function(o){return"<option"+(r[c.k]===o?" selected":"")+">"+o+"</option>"}).join("")+"</select>":'<input data-i="'+i+'" data-k="'+c.k+'" type="'+(c.t||"text")+'" value="'+q(r[c.k])+'">')+"</td>"}).join("")+'<td class="a"><button data-a="u" data-i="'+i+'">↑</button> <button data-a="d" data-i="'+i+'">↓</button> <button data-a="x" data-i="'+i+'">✕</button></td></tr>'}).join("")+'</table><button data-a="add">+ Add</button>'}
+el.oninput=function(e){var t=e.target;if(t.dataset.k)rows[t.dataset.i][t.dataset.k]=t.value};
+el.onchange=el.oninput;
+el.onclick=function(e){var a=e.target.dataset.a,i=+e.target.dataset.i;if(!a)return;if(a==="add")rows.push(mk());else if(a==="x")rows.splice(i,1);else if(a==="u"&&i>0)rows.splice(i-1,0,rows.splice(i,1)[0]);else if(a==="d"&&i<rows.length-1)rows.splice(i+1,0,rows.splice(i,1)[0]);dr();if(id==="tS")motm()};
+el.addEventListener("input",function(){if(id==="tS")motm(true)});dr()}
+function motm(keep){var s=$("motm"),v=keep?s.value:s.dataset.v||s.value;s.innerHTML='<option value="auto">Auto (from analytics)</option>'+ST.filter(function(x){return x.p!=="tiktok"&&x.k}).map(function(x){return'<option value="'+q(x.k)+'">Pin: '+q(x.n)+"</option>"}).join("");s.value=v;if(s.value!==v)s.value="auto"}
+async function start(){var c={};try{c=await (await fetch("/api/config")).json()}catch(e){}
+ST=(c.streamers&&c.streamers.length?c.streamers.map(function(x){return{n:x.n,k:x.k,p:x.p==="tt"?"tiktok":"kick",d:x.d||""}}):DEF.streamers.map(function(x){return Object.assign({},x)}));
+MB=[];if(c.roles&&c.roles.length){c.roles.forEach(function(g){var nm=g.r.charAt(0)+g.r.slice(1).toLowerCase();g.m.forEach(function(m){MB.push({n:m.n,h:m.h||"",role:nm,i:m.i||""})})})}else MB=DEF.members.map(function(x){return Object.assign({},x)});
+EV=((c.events&&c.events.list)||[]).map(function(x){return{t:x.t,d:loc(x.d),l:x.l||"",x:x.x||""}});
+$("discord").value=c.discord||"https://discord.gg/77g";$("evOn").value=c.events&&c.events.on?"1":"0";$("motm").dataset.v=c.motm||"auto";
+tbl("tS",ST,[{l:"Name",k:"n"},{l:"Kick / TikTok handle",k:"k"},{l:"Platform",k:"p",o:["kick","tiktok"]},{l:"Donation link",k:"d"}],function(){return{n:"",k:"",p:"kick",d:""}});
+tbl("tM",MB,[{l:"Name",k:"n"},{l:"Discord username",k:"h"},{l:"Role",k:"role"}],function(){return{n:"",h:"",role:"Elite",i:""}});
+tbl("tE",EV,[{l:"Title",k:"t"},{l:"Date & time",k:"d",t:"datetime-local"},{l:"Link",k:"l"},{l:"Description",k:"x"}],function(){return{t:"",d:"",l:"",x:""}});
+motm();stats()}
+async function stats(){try{var d=await (await fetch("/api/stats")).json();$("stats").innerHTML=d.rows.length?"<div class=sub>"+d.month+(d.kv?"":" — storage not connected")+"</div><table><tr><th>Streamer</th><th>Live hours</th><th>Avg viewers</th><th>Peak</th><th>Followers +</th><th>Score</th></tr>"+d.rows.map(function(r){return"<tr><td>"+q(r.slug)+(r.slug===d.winner?" ★":"")+"</td><td>"+r.hours+"</td><td>"+r.avg+"</td><td>"+r.peak+"</td><td>"+r.fg+"</td><td>"+r.score+"</td></tr>"}).join("")+"</table>":"No data yet. Stats are collected while the site/API is visited (see README)."}catch(e){$("stats").textContent="Stats unavailable."}}
+$("go").onclick=async function(){K=$("pw").value;var r=await fetch("/api/config?auth=1",{headers:{"x-admin-key":K}});if(r.ok){sessionStorage.setItem("k77",K);$("login").hidden=true;$("app").hidden=false;start()}else $("lm").textContent=" Wrong password or ADMIN_PASSWORD not set"};
+$("pw").onkeydown=function(e){if(e.key==="Enter")$("go").onclick()};
+$("save").onclick=async function(){var order=[],g={};MB.filter(function(m){return m.n.trim()}).forEach(function(m){var r=(m.role||"Elite").trim(),key=r.toUpperCase();if(!g[key]){g[key]={r:key,ar:AR[r.charAt(0).toUpperCase()+r.slice(1).toLowerCase()]||r,m:[]};order.push(key)}g[key].m.push({n:m.n,h:m.h,i:m.i||""})});
+["LEADER","STREAMER","ELITE"].reverse().forEach(function(k){var j=order.indexOf(k);if(j>0){order.splice(j,1);order.unshift(k)}});
+var cfg={discord:$("discord").value.trim(),motm:$("motm").value,streamers:ST.filter(function(x){return x.n.trim()&&x.k.trim()}).map(function(x){return{n:x.n,k:x.k.trim(),p:x.p==="tiktok"?"tt":"",d:x.d.trim()}}),roles:order.map(function(k){return g[k]}),
+events:{on:$("evOn").value==="1",list:EV.filter(function(x){return x.t.trim()&&x.d}).map(function(x){return{t:x.t,d:new Date(x.d).toISOString(),l:x.l,x:x.x}})}};
+$("msg").textContent="Saving…";$("msg").className="";var r=await fetch("/api/config",{method:"POST",headers:{"x-admin-key":K,"content-type":"application/json"},body:JSON.stringify(cfg)});var j={};try{j=await r.json()}catch(e){}
+$("msg").textContent=r.ok?"Saved ✓":"Error: "+(j.error||r.status);$("msg").className=r.ok?"ok":"er"};
+if(K)fetch("/api/config?auth=1",{headers:{"x-admin-key":K}}).then(function(r){if(r.ok){$("login").hidden=true;$("app").hidden=false;start()}});
+</script></body></html>
