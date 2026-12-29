@@ -7,7 +7,7 @@ module.exports = async (req, res) => {
   if (req.method === "POST" || req.query.auth) {
     if (!authed(req)) return res.status(401).end(JSON.stringify({ error: "unauthorized (is ADMIN_PASSWORD set?)" }));
     if (req.query.auth) return res.status(200).end('{"ok":true}');
-    if (!kv.on) return res.status(500).end(JSON.stringify({ error: "storage not configured (add Upstash Redis / Vercel KV env vars)" }));
+    if (!kv.on) return res.status(500).end(JSON.stringify({ error: "storage not configured. Add Upstash Redis in Vercel > Storage, connect it to this project, then REDEPLOY. Variables seen: " + (kv.seen.join(", ") || "none") }));
     let b = req.body; if (typeof b === "string") { try { b = JSON.parse(b); } catch (e) { return res.status(400).end('{"error":"bad json"}'); } }
     const s = JSON.stringify(b || {}); if (s.length > 200000) return res.status(413).end('{"error":"too large"}');
     await kv.set("77:config", s); return res.status(200).end('{"ok":true}');

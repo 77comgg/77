@@ -273,8 +273,8 @@ function theater(){
  document.getElementById('wT').textContent=c.live?(c.title||'بث مباشر الآن'):c.n+' — غير متصل حالياً';
  document.getElementById('wS').textContent=c.live?'مباشر • '+fmt(c.viewers||0)+' مشاهد'+(c.cat?' • '+c.cat:''):(multi?'اختر حتى 4 قنوات — الشات للقناة الأخيرة المختارة':'يظهر آخر بث أو التسجيل عند البدء');
  document.getElementById('wL').href='https://kick.com/'+encodeURIComponent(c.k)}
-function live(){fetch('/api/kick').then(function(r){return r.ok?r.json():Promise.reject()}).then(function(d){
- (d.channels||[]).forEach(function(c){var s=S.filter(function(x){return x.k===c.slug})[0];if(!s)return;['a','f','live','viewers','title','cat','thumb'].forEach(function(k){if(c[k]!=null&&c[k]!==''&&!(k==='f'&&!(+c.f>0)))s[k]=c[k]});s.f=+s.f||0;s.viewers=+s.viewers||0});
+function live(){fetch('/api/kick?s='+encodeURIComponent(S.filter(function(x){return x.p!=='tt'}).map(function(x){return x.k}).join(','))).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(d){
+ (d.channels||[]).forEach(function(c){var s=S.filter(function(x){return String(x.k).toLowerCase()===c.slug})[0];if(!s)return;['a','f','live','viewers','title','cat','thumb'].forEach(function(k){if(c[k]!=null&&c[k]!==''&&!(k==='f'&&!(+c.f>0)))s[k]=c[k]});s.f=+s.f||0;s.viewers=+s.viewers||0});
  CL=d.clips||[];VD=d.videos||[];draw();drawMedia();status();theater()}).catch(function(){})}
 theater();live();topc();cfgc();statsc();setInterval(function(){live();topc();statsc()},60000);setInterval(tickEv,1000);
 

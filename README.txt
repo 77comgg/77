@@ -6,3 +6,7 @@
 5) Analytics for "streamer of the month": every call to /api/kick records a sample. For accurate numbers, ping https://YOURSITE/api/kick every 5 minutes with a free service (cron-job.org / UptimeRobot).
 6) Chat leaderboard: run collector/collector.js on an always-on host (Node 22+) and set COLLECTOR_URL.
 7) Share preview: edit og.jpg if you want a different image (1200x630).
+
+TROUBLESHOOTING
+- Admin says "storage not configured": Vercel > Storage > create/connect Upstash Redis to THIS project, then Redeploy. Any variable prefix works now.
+- A streamer shows offline while live: open https://YOURSITE/api/kick?debug=1 . "channel:403" means Kick blocks server requests -> create a Kick developer app (kick.com > Settings > Developer) and set KICK_CLIENT_ID + KICK_CLIENT_SECRET in Vercel, then Redeploy. "channel:404" means the Kick slug is wrong.
