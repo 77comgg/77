@@ -1,4 +1,5 @@
 // POST /api/apply -> sends a streamer application to Discord as an embed. Needs env DISCORD_WEBHOOK_URL.
+const kv = require("./_kv");
 const hits = new Map();
 const cut = (t, n) => { t = String(t || "").replace(/\r/g, "").trim(); return t.length > n ? t.slice(0, n - 1) + "…" : t; };
 const clean = t => cut(t, 1000).replace(/`/g, "'");
@@ -20,6 +21,7 @@ module.exports = async (req, res) => {
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "x", now = Date.now();
   const arr = (hits.get(ip) || []).filter(t => now - t < 600000); if (arr.length >= 3) return res.status(429).end(JSON.stringify({ error: "طلبات كثيرة، حاول بعد قليل" }));
   arr.push(now); hits.set(ip, arr);
+  if (kv.on) { let c = {}; try { c = JSON.parse((await kv.get("77:config")) || "{}"); } catch (e) {} if (c.applyOpen === false) return res.status(403).end(JSON.stringify({ error: "التقديم مغلق حالياً" })); }
   let b = req.body; if (typeof b === "string") { try { b = JSON.parse(b); } catch (e) { b = {}; } } b = b || {};
   const m = KICK.exec(String(b.kick || "").trim());
   if (!m || !String(b.name || "").trim() || !String(b.discord || "").trim() || String(b.why || "").trim().length < 20 || String(b.give || "").trim().length < 20)
