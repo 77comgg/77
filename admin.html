@@ -33,9 +33,13 @@ table{width:100%;border-collapse:collapse;margin-bottom:8px}th{text-align:left;f
 <script>
 var DEF={streamers:[{n:"a20z",k:"a20z",p:"kick",d:"https://creators.sa/a20z"},{n:"xLooka",k:"xlooka",p:"kick",d:"https://creators.sa/cyz"},{n:"L7iH",k:"l7ih",p:"kick",d:"https://creators.sa/l7ih1"},{n:"I7vw3",k:"i7vw3",p:"kick",d:""},{n:"IUA11",k:"iua11",p:"kick",d:""},{n:"m5aoi_5",k:".m5aoi_5",p:"tiktok",d:""}],
 roles:[{r:"LEADER",ar:"القائد",ic:"crown",m:[{n:"11",h:"11.0m",i:"11"},{n:"L7",h:"l7ih",i:"l7"}]},
-{r:"STREAMER",ar:"استريميز",m:[{n:"Abdulmohsen",h:"i7vw3",i:"abd"},{n:"Al-Mutairi",h:".m5aoi_",i:"mut"},{n:"Az",h:".a20z",i:"az"},{n:"L7",h:"l7ih",i:"l7"},{n:"11",h:"11.0m",i:"11"}]},
+{r:"STREAMER",ar:"استريميز",ic:"kick",m:[{n:"Abdulmohsen",h:"i7vw3",i:"abd"},{n:"Al-Mutairi",h:".m5aoi_",i:"mut"},{n:"Az",h:".a20z",i:"az"},{n:"L7",h:"l7ih",i:"l7"},{n:"11",h:"11.0m",i:"11"},{n:"xLooka",h:"",i:"kick"}]},
 {r:"DEVELOPER",ar:"المطور",ic:"magic",m:[{n:"KYRA",h:"y9_7",i:"kyra"}]}]};
-function mig(c){if(!c||c.v===2||!c.roles||!c.roles.length)return c;
+function mig(c){if(!c||c.v===3||!c.roles||!c.roles.length)return c;
+ if(c.v!==2)c=mig2(c);
+ c.roles.forEach(function(g){if(g.r!=="STREAMER")return;g.ic=g.ic||"kick";if(!g.m.some(function(m){return m.i==="kick"||/xlooka/i.test(m.n)}))g.m.push({n:"xLooka",h:"",i:"kick"})});
+ c.v=3;return c}
+function mig2(c){
  var R=c.roles.filter(function(g){return g.r!=="ELITE"&&g.r!=="DEVELOPER"});
  function get(k){return R.filter(function(g){return g.r===k})[0]}
  var l=get("LEADER");if(!l){l={r:"LEADER",m:[]};R.unshift(l)}
@@ -64,7 +68,7 @@ $("secs").innerHTML=Object.keys(SECS).map(function(k){return'<label style="displ
 EV=((c.events&&c.events.list)||[]).map(function(x){return{t:x.t,d:loc(x.d),l:x.l||"",x:x.x||""}});
 $("discord").value=c.discord||"https://discord.gg/77g";$("evOn").value=c.events&&c.events.on?"1":"0";$("motm").dataset.v=c.motm||"auto";
 tbl("tS",ST,[{l:"Name",k:"n"},{l:"Kick / TikTok handle",k:"k"},{l:"Platform",k:"p",o:["kick","tiktok"]},{l:"Donation link",k:"d"}],function(){return{n:"",k:"",p:"kick",d:""}});
-dR=tbl("tR",RL,[{l:"Role name",k:"r"},{l:"Arabic subtitle",k:"ar"},{l:"Icon",k:"ic",o:[["","None"],["crown","Grey crown"],["magic","Magic trick"]]}],function(){return{id:rid(),r:"NEW ROLE",ar:"",ic:""}});
+dR=tbl("tR",RL,[{l:"Role name",k:"r"},{l:"Arabic subtitle",k:"ar"},{l:"Icon",k:"ic",o:[["","None"],["crown","Grey crown"],["magic","Magic trick"],["kick","Neon Kick"]]}],function(){return{id:rid(),r:"NEW ROLE",ar:"",ic:""}});
 dM=tbl("tM",MB,[{l:"Name",k:"n"},{l:"Discord username",k:"h"},{l:"Role",k:"role",o:function(){return[["","Choose a role"]].concat(RL.map(function(x){return[x.id,x.r]}))}},{l:"Picture",k:"av",t:"img"}],function(){return{n:"",h:"",role:RL[0]?RL[0].id:"",i:"",av:""}});
 tbl("tE",EV,[{l:"Title",k:"t"},{l:"Date & time",k:"d",t:"datetime-local"},{l:"Link",k:"l"},{l:"Description",k:"x"}],function(){return{t:"",d:"",l:"",x:""}});
 motm()}
@@ -72,7 +76,7 @@ async function stats(){try{var d=await (await fetch("/api/stats")).json();$("sta
 $("go").onclick=async function(){K=$("pw").value;var r=await fetch("/api/config?auth=1",{headers:{"x-admin-key":K}});if(r.ok){sessionStorage.setItem("k77",K);$("login").hidden=true;$("app").hidden=false;start()}else $("lm").textContent=" Wrong password or ADMIN_PASSWORD not set"};
 $("pw").onkeydown=function(e){if(e.key==="Enter")$("go").onclick()};
 function build(){var roles=RL.filter(function(g){return g.r.trim()}).map(function(g){return{r:g.r.trim().toUpperCase(),ar:g.ar.trim(),ic:g.ic,m:MB.filter(function(m){return m.role===g.id&&m.n.trim()}).map(function(m){var o={n:m.n,h:m.h,i:m.i||""};if(m.av)o.av=m.av;return o})}});
-return{v:2,discord:$("discord").value.trim(),motm:$("motm").value,streamers:ST.filter(function(x){return x.n.trim()&&x.k.trim()}).map(function(x){return{n:x.n,k:x.k.trim(),p:x.p==="tiktok"?"tt":"",d:x.d.trim()}}),roles:roles,
+return{v:3,discord:$("discord").value.trim(),motm:$("motm").value,streamers:ST.filter(function(x){return x.n.trim()&&x.k.trim()}).map(function(x){return{n:x.n,k:x.k.trim(),p:x.p==="tiktok"?"tt":"",d:x.d.trim()}}),roles:roles,
 announce:$("announce").value.trim(),applyOpen:$("apOpen").value==="1",hide:[].slice.call($("secs").querySelectorAll("input:not(:checked)")).map(function(x){return x.value}),
 text:{hero:$("tHero").value.trim(),join:$("tJoin").value.trim(),joinSub:$("tJoinSub").value.trim(),ticker:$("tTicker").value.trim()},
 events:{on:$("evOn").value==="1",list:EV.filter(function(x){return x.t.trim()&&x.d}).map(function(x){return{t:x.t,d:new Date(x.d).toISOString(),l:x.l,x:x.x}})}}}
